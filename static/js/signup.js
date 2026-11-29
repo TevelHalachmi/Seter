@@ -108,43 +108,85 @@ function showProblem(message) {
   }, 400);
 }
 
+const defaultLabel = buttonLabel.textContent;
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function setLoading(isLoading) {
+  submitButton.disabled = isLoading;
+  submitButton.classList.toggle("loading", isLoading);
+  buttonLabel.textContent = isLoading ? "Creating account..." : defaultLabel;
+}
+
+function firstError(errors) {
+  if (errors.csrf_token) {
+    return "Your session expired. Please refresh the page and try again.";
+  }
+  for (const field in errors) {
+    if (errors[field].length > 0) {
+      return errors[field][0];
+    }
+  }
+  return "Something went wrong. Please try again.";
+}
+
 form.addEventListener("submit", function (event) {
+  event.preventDefault();
+
   const email = emailInput.value.trim();
   const password = passwordInput.value;
   const confirm = confirmInput.value;
 
   if (email === "" || password === "" || confirm === "") {
-    event.preventDefault();
     showProblem("Please fill in all the fields.");
     return;
   }
 
+  if (!emailPattern.test(email)) {
+    showProblem("Please enter a valid email.");
+    return;
+  }
+
   if (password.length < 8) {
-    event.preventDefault();
     showProblem("Password must be at least 8 characters.");
     return;
   }
 
   if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-    event.preventDefault();
     showProblem("Password must contain letters and digits.");
     return;
   }
 
   if (password !== confirm) {
-    event.preventDefault();
     showProblem("Passwords do not match.");
     return;
   }
 
   if (!termsInput.checked) {
-    event.preventDefault();
     showProblem("Please accept the terms to continue.");
     return;
   }
 
   clientError.hidden = true;
-  submitButton.disabled = true;
-  submitButton.classList.add("loading");
-  buttonLabel.textContent = "Creating account...";
+  setLoading(true);
+
+  fetch(form.action, {
+    method: "POST",
+    body: new FormData(form),
+    headers: { "X-Requested-With": "XMLHttpRequest" },
+  })
+    .then(function (response) {
+      return response.json();
+    })
+    .then(function (data) {
+      if (data.ok) {
+        window.location.href = data.redirect;
+        return;
+      }
+      setLoading(false);
+      showProblem(firstError(data.errors || {}));
+    })
+    .catch(function () {
+      setLoading(false);
+      showProblem("Could not reach the server. Please try again.");
+    });
 });
