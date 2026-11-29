@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up · Seter</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/signup.css') }}">
+</head>
+<body>
+
+  <main class="signup">
+
+    <div class="logo-box" id="logo-box">
+      <img class="logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="Seter logo">
+    </div>
+
+    <h1 class="reveal" style="--i:1">Create your account</h1>
+    <p class="subtitle reveal" style="--i:2">Find security holes before attackers do</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <p class="message {{ category }}">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="post" id="signup-form" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="field reveal" style="--i:3">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email"
+               value="{{ form.email.data or '' }}" required>
+        {% for error in form.email.errors %}
+          <p class="error">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="field reveal" style="--i:4">
+        <label for="password">Password</label>
+        <div class="password-row">
+          <input type="password" id="password" name="password"
+                 autocomplete="new-password" required>
+          <button type="button" id="toggle-password" class="toggle">Show</button>
+        </div>
+        {% for error in form.password.errors %}
+          <p class="error">{{ error }}</p>
+        {% endfor %}
+        <div class="strength" id="strength" hidden>
+          <div class="strength-bar">
+            <div class="strength-fill" id="strength-fill"></div>
+          </div>
+          <p class="hint" id="strength-label"></p>
+        </div>
+      </div>
+
+      <div class="field reveal" style="--i:5">
+        <label for="confirm">Confirm password</label>
+        <input type="password" id="confirm" name="confirm"
+               autocomplete="new-password" required>
+        {% for error in form.confirm.errors %}
+          <p class="error">{{ error }}</p>
+        {% endfor %}
+        <p class="hint" id="match-hint"></p>
+      </div>
+
+      <div class="field reveal" style="--i:6">
+        <label class="terms">
+          <input type="checkbox" id="accept-terms" name="accept_terms">
+          I accept the Terms of Use and Privacy Policy
+        </label>
+        {% for error in form.accept_terms.errors %}
+          <p class="error">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <p class="error client-error" id="client-error" hidden></p>
+
+      <button type="submit" id="submit-button" class="btn reveal" style="--i:7">
+        <span id="button-label">Create account</span>
+        <span class="arrow">→</span>
+        <span class="spinner"></span>
+      </button>
+    </form>
+
+    <p class="switch reveal" style="--i:8">
+      Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a>
+    </p>
+
+  </main>
+
+  <script src="{{ url_for('static', filename='js/signup.js') }}"></script>
+</body>
+</html>
